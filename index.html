@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Image2Keychain</title>
+<meta name="description" content="Turn a picture into a two-colour keychain you can 3D print. Works in the browser and exports 3MF and STL.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e8ecee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15191c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/rubik/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>
+    <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="11" r="8.2"/><path d="M14 8h11a6 6 0 0 1 6 6v11a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Zm.2 3.4a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z"/></svg>
+    Image2Keychain
+  </h1>
+  <p data-t="tagline"></p>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" lang="en">EN</button>
+    <button type="button" data-lang="zh" lang="zh-CN">中文</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="source">
+      <label class="pick">
+        <input type="file" id="file" accept="image/*">
+        <span data-t="choose"></span>
+      </label>
+      <span class="drop" data-t="drop"></span>
+      <div class="samples" role="group" data-label="samples">
+        <button type="button" data-sample="cat" data-label="cat"><img src="samples/cat.svg" alt="" width="44" height="44"></button>
+        <button type="button" data-sample="home" data-label="home"><img src="samples/home.svg" alt="" width="44" height="44"></button>
+        <button type="button" data-sample="planet" data-label="planet"><img src="samples/planet.svg" alt="" width="44" height="44"></button>
+      </div>
+    </div>
+
+    <div class="views" id="views" data-view="solid">
+      <div class="seg switch" id="switch">
+        <label><input type="radio" name="view" value="solid" checked><span data-t="solidView"></span></label>
+        <label><input type="radio" name="view" value="plan"><span data-t="flatView"></span></label>
+      </div>
+      <div class="view plan" id="plan">
+        <div class="tools" role="toolbar">
+          <button type="button" data-tool="move" data-label="move" aria-pressed="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.2"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg></button>
+          <button type="button" data-tool="add" data-label="add" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M12.5 3.5l4 4-8.5 8.5H4v-4z"/><path d="M13 16h5M15.5 13.5v5"/></svg></button>
+          <button type="button" data-tool="wipe" data-label="wipe" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M12.5 3.5l4 4-8.5 8.5H4v-4z"/><path d="M13 16h5"/></svg></button>
+          <button type="button" id="undo" data-label="undo" disabled><svg viewBox="0 0 20 20"><path d="M7.5 4L4 7.5 7.5 11M4 7.5h8a4 4 0 0 1 0 8H8"/></svg></button>
+          <button type="button" id="peek" data-label="photo" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M1.8 10S4.8 4.8 10 4.8 18.2 10 18.2 10 15.2 15.2 10 15.2 1.8 10 1.8 10Z"/><circle cx="10" cy="10" r="2.4"/></svg></button>
+          <label class="brush" hidden><span data-t="brush"></span><input type="range" id="brush" min="0.5" max="8" step="0.5" value="2.5"><output>2.5 mm</output></label>
+        </div>
+      </div>
+      <div class="view solid" id="solid">
+        <canvas tabindex="0" data-label="solidView"></canvas>
+        <p class="nogl" data-t="noWebgl" hidden></p>
+      </div>
+      <i class="working" id="working" hidden></i>
+    </div>
+
+    <div class="notice" id="notice" role="status" hidden><span></span><button type="button" data-t="fix"></button></div>
+
+    <div class="out">
+      <div class="facts">
+        <strong id="dims">&nbsp;</strong>
+        <span id="grams"></span>
+      </div>
+      <div class="get">
+        <button type="button" class="main" id="get3mf" disabled><b data-t="get3mf"></b><small data-t="get3mfNote"></small></button>
+        <button type="button" id="getStl" disabled><b data-t="getStl"></b><small id="stlNote" data-t="getStlNote"></small></button>
+      </div>
+      <p class="tip" id="tip"></p>
+    </div>
+  </section>
+
+  <form class="panel" id="panel" autocomplete="off">
+    <fieldset>
+      <legend data-t="standsOut"></legend>
+      <div class="seg" data-key="mode">
+        <label><input type="radio" name="mode" value="light" checked><span data-t="light"></span></label>
+        <label><input type="radio" name="mode" value="colour"><span data-t="colour"></span></label>
+      </div>
+      <div data-when="light" class="stack">
+        <div class="seg" data-key="dark">
+          <label><input type="radio" name="dark" value="true"><span data-t="dark"></span></label>
+          <label><input type="radio" name="dark" value="false"><span data-t="bright"></span></label>
+        </div>
+        <label class="slide"><span data-t="level"></span><output></output><input type="range" data-key="level" min="0" max="100" step="1"></label>
+      </div>
+      <div data-when="colour" class="stack" hidden>
+        <div class="chips" id="chips"></div>
+        <p class="note" data-t="chips"></p>
+        <div class="step"><span data-t="count"></span><button type="button" id="fewer" data-label="fewer">&minus;</button><output id="count"></output><button type="button" id="more" data-label="more">+</button></div>
+      </div>
+      <label class="check" id="cutRow"><input type="checkbox" data-key="cut"><span data-t="cut"></span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="edges"></legend>
+      <label class="slide"><span data-t="smooth"></span><output></output><input type="range" data-key="smooth" data-unit="mm" min="0" max="1" step="0.05"></label>
+      <label class="slide"><span data-t="specks"></span><output></output><input type="range" data-key="specks" data-unit="mm²" min="0" max="6" step="0.2"></label>
+      <label class="check"><input type="checkbox" data-key="thicken"><span data-t="thicken"></span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="base"></legend>
+      <div class="seg" data-key="shape">
+        <label><input type="radio" name="shape" value="outline" checked><span data-t="outline"></span></label>
+        <label><input type="radio" name="shape" value="rect"><span data-t="rect"></span></label>
+        <label><input type="radio" name="shape" value="circle"><span data-t="circle"></span></label>
+      </div>
+      <label class="slide"><span data-t="margin"></span><output></output><input type="range" data-key="margin" data-unit="mm" min="1" max="8" step="0.5"></label>
+      <label class="slide"><span data-t="thickness"></span><output></output><input type="range" data-key="base" data-unit="mm" min="1.2" max="6" step="0.2"></label>
+      <label class="check" data-only="outline"><input type="checkbox" data-key="holes"><span data-t="holes"></span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="relief"></legend>
+      <div class="seg" data-key="style">
+        <label><input type="radio" name="style" value="raised" checked><span data-t="raised"></span></label>
+        <label><input type="radio" name="style" value="flat"><span data-t="flat"></span></label>
+      </div>
+      <label class="slide"><span id="reliefName" data-t="height"></span><output></output><input type="range" data-key="relief" data-unit="mm" min="0.4" max="3" step="0.2"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="size"></legend>
+      <label class="slide"><span data-t="picture"></span><output></output><input type="range" data-key="size" data-unit="mm" min="20" max="100" step="1"></label>
+      <label class="slide"><span data-t="holeSize"></span><output></output><input type="range" data-key="hole" data-unit="mm" min="3" max="8" step="0.5"></label>
+      <button type="button" class="link" id="recentre" data-t="recentre"></button>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="colours"></legend>
+      <div class="paints">
+        <label><input type="color" id="baseColour"><span data-t="baseColour"></span></label>
+        <label><input type="color" id="topColour"><span data-t="topColour"></span></label>
+      </div>
+    </fieldset>
+  </form>
+</main>
+
+<div class="veil" id="veil" hidden><span data-t="drop"></span></div>
+
+</body>
+</html>
