@@ -126,6 +126,17 @@ test('lines thinner than the nozzle are reported and can be thickened', () => {
   }
 })
 
+test('short bars and small dots are reported too, corners are not', () => {
+  const pic = canvas(1100, 620, WHITE).fill(box(10, 10, 40, 610), BLACK).fill(box(1060, 10, 1090, 610), BLACK)
+  const bar = (x, mm) => pic.fill(box(x, 300, x + 25, 390), BLACK).fill(box(x + 55, 300, x + 80, 390), BLACK).fill(box(x + 10, 345 - mm * 12.5, x + 70, 345 + mm * 12.5), BLACK)
+  bar(200, 0.3)
+  bar(500, 0.5)
+  pic.fill(dot(300, 100, 0.2 * 25), BLACK).fill(dot(600, 100, 0.35 * 25), BLACK)
+  const make = start(pic)
+  assert.equal(make({ size: 43.2 }).thin, 2)
+  assert.equal(make({ size: 43.2, thicken: true }).thin, 0)
+})
+
 test('a plain disc has nothing thin', () => {
   assert.equal(start(canvas(300, 300, WHITE).fill(dot(150, 150, 100), BLACK))({}).thin, 0)
 })

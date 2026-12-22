@@ -9,6 +9,7 @@ const RING_WALL = 2.2
 const HANG = 0.3
 const RIM = 0.6
 const SOFT = 0.07
+const DOT = 0.5
 const PLA = 1.24
 
 export const DEFAULTS = {
@@ -270,13 +271,40 @@ function tooThin(f, w, h, cell, fat = 0) {
   const r = NOZZLE / 2 - 0.015 + fat
   const d = distance(f.map(v => v - r), w, h)
   const field = f.map((v, i) => Math.min(v, -d[i] * cell - r - 0.05))
-  const { label, list } = regions(field, w, h)
-  const bad = new Uint8Array(list.length)
-  for (let i = 0; i < f.length; i++) if (label[i] && -d[i] * cell - r > 0.6) bad[label[i] - 1] = 1
-  let count = 0
+  const { label, list } = regions(field, w, h), pieces = regions(f, w, h)
+  const tiny = pieces.list.map(p => 2 * Math.sqrt(p.area * cell * cell / Math.PI) - 2 * fat < DOT)
+  // corner tips are fine, a bar joining two wide parts is not
+  const bad = new Uint8Array(list.length), rims = list.map(() => new Set())
+  const near = [-w - 1, -w, 1 - w, -1, 1, w - 1, w, w + 1]
+  for (let i = 0; i < f.length; i++) {
+    const k = label[i] - 1
+    if (k < 0 || tiny[pieces.label[i] - 1]) continue
+    if (-d[i] * cell - r > 0.6) bad[k] = 1
+    for (const n of near) if (f[i + n] > 0 && !label[i + n]) rims[k].add(i + n)
+  }
+  rims.forEach((rim, k) => { if (!bad[k] && patches(rim, near) > 1) bad[k] = 1 })
+  let count = tiny.filter(Boolean).length
   for (const b of bad) count += b
-  for (let i = 0; i < f.length; i++) if (label[i] && !bad[label[i] - 1]) field[i] = -1
+  for (let i = 0; i < f.length; i++) {
+    if (tiny[pieces.label[i] - 1]) field[i] = f[i]
+    else if (label[i] && !bad[label[i] - 1]) field[i] = -1
+  }
   return { field, count }
+}
+
+function patches(cells, near) {
+  const left = new Set(cells)
+  let n = 0
+  for (const start of cells) {
+    if (!left.delete(start)) continue
+    const stack = [start]
+    n++
+    while (stack.length) {
+      const i = stack.pop()
+      for (const s of near) if (left.delete(i + s)) stack.push(i + s)
+    }
+  }
+  return n
 }
 
 function widen(f, slim, w, h, cell, extra) {
