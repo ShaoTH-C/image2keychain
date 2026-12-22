@@ -1,3 +1,5 @@
+// keeps points in the middle of a straight side, the walls need them
+
 const follow = e => (e % 3 === 2 ? e - 2 : e + 1)
 const before = e => (e % 3 === 0 ? e + 2 : e - 1)
 

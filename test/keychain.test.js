@@ -140,6 +140,10 @@ test('holes can go through the base', () => {
   const hoop = canvas(500, 500, WHITE).fill(ring(250, 250, 160, 60), BLACK), make = start(hoop)
   assert.equal(make({}).plan.base.length, 1)
   assert.equal(make({ holes: true, margin: 1 }).plan.base.length, 2)
+  const small = start(canvas(500, 500, WHITE).fill(ring(250, 250, 140, 220), BLACK))
+  assert.equal(small({}).plan.base.length, 1)
+  assert.equal(small({ holes: true, margin: 1 }).plan.base.length, 2)
+  assert.equal(start(PICTURES.transparent)({ holes: true }).plan.base.length, 1, 'an island is not cut loose')
 })
 
 test('light and dark side are picked from the background', () => {

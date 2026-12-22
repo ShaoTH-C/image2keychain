@@ -102,12 +102,11 @@ function build(pic, once, o) {
   // before smoothing, which wipes out thin lines (in photos it should, that is noise)
   const detail = art ? once('detail', [gridKey, specks], () => scale(distance(tidy(blur(raw, w, h, SOFT / cell), w, h, cell, specks, 0.28), w, h), cell)) : ink
   let slim = tooThin(least(detail, limit), w, h, cell, art ? 0.045 : 0)
-  let top = ink
-  if (o.thicken && slim.count) {
-    top = most(ink, widen(detail, slim.field, w, h, cell))
-    top = least(top, limit)
+  let top = least(ink, limit)
+  for (let pass = 0; o.thicken && slim.count && pass < 3; pass++) {
+    top = least(most(top, widen(pass ? top : detail, slim.field, w, h, cell, 0.05 + pass * 0.06)), limit)
     slim = tooThin(top, w, h, cell)
-  } else top = least(ink, limit)
+  }
 
   const tol = 10
   const baseRings = trace(base, w, h, -ex, ey, cell), topRings = trace(top, w, h, -ex, ey, cell)
@@ -280,7 +279,7 @@ function tooThin(f, w, h, cell, fat = 0) {
   return { field, count }
 }
 
-function widen(f, slim, w, h, cell) {
+function widen(f, slim, w, h, cell, extra) {
   const spine = new Float32Array(w * h)
   for (let i = w; i < spine.length - w; i++) {
     if (slim[i] <= 0) continue
@@ -289,7 +288,7 @@ function widen(f, slim, w, h, cell) {
   }
   // blurred, the 0.08 line runs two cells to either side of the spine
   const d = distance(blur(spine, w, h, 1.2).map(v => v - 0.08), w, h)
-  return d.map(v => NOZZLE / 2 + 0.05 + (v - 2) * cell)
+  return d.map(v => NOZZLE / 2 + extra + (v - 2) * cell)
 }
 
 function plate(x, y, r) {
@@ -325,8 +324,13 @@ function hug(mask, pic, midX, midY, px, hx, hy, { margin, holes }) {
   }
   f ??= hull(near, w, h).map(v => v * cell + margin)
   const gaps = regions(f, w, h, false)
-  const fill = gaps.list.map(r => !r.edge && (!holes || r.area * cell * cell < 3))
-  if (fill.includes(true)) f = f.map((v, i) => (gaps.label[i] && fill[gaps.label[i] - 1] ? 0.5 : v))
+  f = f.map((v, i) => (gaps.label[i] && !gaps.list[gaps.label[i] - 1].edge ? 0.5 : v))
+  if (holes) {
+    const open = near.map(v => v * cell + margin), eyes = regions(open, w, h, false)
+    const keep = eyes.list.map(r => !r.edge && r.area * cell * cell > 3)
+    const cut = f.map((v, i) => (eyes.label[i] && !keep[eyes.label[i] - 1] ? v : Math.min(v, open[i])))
+    if (regions(cut, w, h).list.length === 1) f = cut
+  }
   f = distance(f, w, h).map(v => v * cell)
   return { x: hx + margin + 1, y: hy + margin + 1, at: (x, y) => sample(f, w, h, (x + ex) / cell, (ey - y) / cell) }
 }
