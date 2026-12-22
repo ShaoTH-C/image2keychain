@@ -110,10 +110,12 @@ function sync() {
 
   chips()
 
-  const ok = result && !problem && !result.empty
+  const stale = !!problem && problem !== 'badFile'
+  $('#views').classList.toggle('stale', stale)
+  const ok = result && !stale && !result.empty
   $('#get3mf').disabled = $('#getStl').disabled = !ok
   const notice = $('#notice'), [words, fix] = notice.children
-  const thin = result && !problem ? result.thin : 0
+  const thin = ok ? result.thin : 0
   words.textContent = problem ? t(problem) : result?.empty ? t('empty') : thin ? t(thin === 1 ? 'thin1' : 'thin', { n: thin }) : ''
   notice.hidden = !words.textContent
   fix.hidden = !!problem || !!result?.empty || options.thicken

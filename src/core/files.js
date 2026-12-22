@@ -17,6 +17,7 @@ export function stl({ verts, faces }) {
 
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
 
+// Bambu Studio ignores the model colours, the filament comes from the config file
 export async function threeMf(parts, name) {
   const mesh = ({ verts, faces }) => {
     const out = ['<mesh><vertices>']

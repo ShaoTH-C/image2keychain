@@ -24,6 +24,7 @@ export function createPlan(root, { onHole, onStroke }) {
   const top = make('path', { class: 'top', 'fill-rule': 'evenodd' }, world)
   const photo = make('image', { class: 'photo', preserveAspectRatio: 'none' }, world)
   const thin = make('path', { class: 'thin', 'fill-rule': 'evenodd' }, world)
+  const frame = make('rect', { class: 'frame' }, world)
   const wet = make('path', { class: 'wet' }, world)
   const dims = make('g', { class: 'dims' }, svg)
   const grip = make('g', { class: 'grip', tabindex: '0', role: 'button' }, svg)
@@ -65,7 +66,10 @@ export function createPlan(root, { onHole, onStroke }) {
     top.setAttribute('d', path(plan.top))
     thin.setAttribute('d', path(plan.thin))
     const p = plan.picture
-    for (const [k, v] of Object.entries({ x: p.x * 1000, y: -p.y * 1000, width: p.w * 1000, height: p.h * 1000, transform: 'scale(1 -1)' })) photo.setAttribute(k, v)
+    for (const [k, v] of Object.entries({ x: p.x * 1000, y: -p.y * 1000, width: p.w * 1000, height: p.h * 1000, transform: 'scale(1 -1)' })) {
+      photo.setAttribute(k, v)
+      frame.setAttribute(k, v)
+    }
     ruler(plan.box)
     ring(held ?? plan.hole)
   }
