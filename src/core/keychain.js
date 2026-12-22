@@ -14,7 +14,7 @@ const PLA = 1.24
 export const DEFAULTS = {
   mode: 'light', level: null, dark: null, count: null, raised: null,
   cut: true, shape: 'outline', holes: false,
-  size: 45, margin: 2, smooth: null, specks: 0.6, thicken: false,
+  size: 45, margin: 2, smooth: null, specks: null, thicken: false,
   style: 'raised', base: 2.4, relief: 0.8,
   hole: 4, at: null, strokes: [],
 }
@@ -35,10 +35,10 @@ function build(pic, once, o) {
   const art = !!pic.back || pic.transparent
   const auto = once('level', 0, () => autoLevel(pic))
   const level = o.level ?? auto.level, dark = o.dark ?? auto.dark
-  const smooth = o.smooth ?? (art ? 0.1 : 0.3)
+  const smooth = o.smooth ?? (art ? 0.1 : 0.3), specks = o.specks ?? (art ? 0.1 : 1)
 
-  const maskKey = [o.cut, o.holes, o.size, o.specks, o.strokes]
-  const mask = once('mask', maskKey, () => dust(paint(subject(pic, o), pic, o.strokes.filter(s => s.add)), pic, o))
+  const maskKey = [o.cut, o.holes, o.size, specks, o.strokes]
+  const mask = once('mask', maskKey, () => dust(paint(subject(pic, o), pic, o.strokes.filter(s => s.add)), pic, o.size, specks))
   const box = once('box', maskKey, () => bounds(mask, pic.w, pic.h))
   if (!box) throw new Error('blank')
 
@@ -79,9 +79,9 @@ function build(pic, once, o) {
   const gridKey = [baseKey, o.hole, coverKey]
 
   const X = i => i * cell - ex, Y = j => ey - j * cell
-  const inkKey = [gridKey, smooth, o.specks]
+  const inkKey = [gridKey, smooth, specks]
   const raw = once('raw', gridKey, () => resample(cover, pic.w, pic.h, w, h, midX - ex / px, midY - ey / px, cell / px))
-  const ink = once('ink', inkKey, () => scale(distance(tidy(blur(raw, w, h, smooth / cell), w, h, cell, o.specks), w, h), cell))
+  const ink = once('ink', inkKey, () => scale(distance(tidy(blur(raw, w, h, smooth / cell), w, h, cell, specks), w, h), cell))
   const flatBase = once('flatBase', gridKey, () => {
     const f = new Float32Array(w * h)
     for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) f[i] = form.at(X(k), Y(j))
@@ -100,8 +100,8 @@ function build(pic, once, o) {
   }
 
   // before smoothing, which wipes out thin lines (in photos it should, that is noise)
-  const detail = art ? once('detail', [gridKey, o.specks], () => scale(distance(tidy(blur(raw, w, h, SOFT / cell), w, h, cell, o.specks, 0.35), w, h), cell)) : ink
-  let slim = tooThin(least(detail, limit), w, h, cell, art ? 0.4 * SOFT : 0)
+  const detail = art ? once('detail', [gridKey, specks], () => scale(distance(tidy(blur(raw, w, h, SOFT / cell), w, h, cell, specks, 0.28), w, h), cell)) : ink
+  let slim = tooThin(least(detail, limit), w, h, cell, art ? 0.045 : 0)
   let top = ink
   if (o.thicken && slim.count) {
     top = most(ink, widen(detail, slim.field, w, h, cell))
@@ -157,7 +157,7 @@ function build(pic, once, o) {
     grams: (want.base + want.top) / 1000 * PLA,
     thin: slim.count,
     empty: !upper.length,
-    used: { level, dark, smooth, cut: o.cut && !!pic.back, plain: !!pic.back, transparent: pic.transparent, raised, relief: step / 1000 },
+    used: { level, dark, smooth, specks, cut: o.cut && !!pic.back, plain: !!pic.back, transparent: pic.transparent, raised, relief: step / 1000 },
     palette: palette && palette.list,
     tint,
   }
@@ -224,7 +224,7 @@ function paint(field, { w, h }, strokes) {
   return out
 }
 
-function dust(mask, { w, h }, { size, specks }) {
+function dust(mask, { w, h }, size, specks) {
   const box = bounds(mask, w, h)
   if (!box) return mask
   const px = size / Math.max(box.x1 - box.x0 + 1, box.y1 - box.y0 + 1)
@@ -281,14 +281,15 @@ function tooThin(f, w, h, cell, fat = 0) {
 }
 
 function widen(f, slim, w, h, cell) {
-  const spine = new Float32Array(w * h).fill(-0.5)
+  const spine = new Float32Array(w * h)
   for (let i = w; i < spine.length - w; i++) {
     if (slim[i] <= 0) continue
     const gx = f[i + 1] - f[i - 1], gy = f[i + w] - f[i - w]
-    if (gx * gx + gy * gy < 1.44 * cell * cell) spine[i] = 0.5
+    if (gx * gx + gy * gy < 1.44 * cell * cell) spine[i] = 1
   }
-  const d = distance(spine, w, h)
-  return d.map(v => NOZZLE / 2 + 0.05 + (v - 0.5) * cell)
+  // blurred, the 0.08 line runs two cells to either side of the spine
+  const d = distance(blur(spine, w, h, 1.2).map(v => v - 0.08), w, h)
+  return d.map(v => NOZZLE / 2 + 0.05 + (v - 2) * cell)
 }
 
 function plate(x, y, r) {

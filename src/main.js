@@ -14,7 +14,7 @@ const SAMPLES = {
 }
 const LONGEST = 1100
 
-const FRESH = { mode: 'light', level: null, dark: null, count: null, raised: null, cut: true, smooth: null, thicken: false, at: null, strokes: [] }
+const FRESH = { mode: 'light', level: null, dark: null, count: null, raised: null, cut: true, smooth: null, specks: null, thicken: false, at: null, strokes: [] }
 
 const options = structuredClone(DEFAULTS)
 let paint = [null, null], name = 'keychain', picture = null, result = null, problem = null
@@ -89,7 +89,7 @@ const bright = c => parseInt(c.slice(1, 3), 16) * 0.3 + parseInt(c.slice(3, 5), 
 
 function sync() {
   const used = result?.used ?? {}
-  const now = { ...options, level: options.level ?? used.level, dark: options.dark ?? used.dark, smooth: options.smooth ?? used.smooth }
+  const now = { ...options, level: options.level ?? used.level, dark: options.dark ?? used.dark, smooth: options.smooth ?? used.smooth, specks: options.specks ?? used.specks }
   for (const seg of $$('.seg[data-key]')) {
     for (const input of seg.querySelectorAll('input')) input.checked = input.value === String(now[seg.dataset.key])
   }
