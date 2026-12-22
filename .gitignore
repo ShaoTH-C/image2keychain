@@ -1,0 +1,11 @@
+node_modules
+_scratch/
+output/
+__pycache__/
+*.log
+*.stl
+*.3mf
+.DS_Store
+Thumbs.db
+.idea
+.vscode
