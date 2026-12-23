@@ -43,6 +43,7 @@ export function createPreview(canvas) {
   }
   body.add(base, top, loop)
   body.traverse(m => { m.castShadow = m.receiveShadow = true })
+  loop.visible = false
   spin.add(body)
   scene.add(spin)
 
