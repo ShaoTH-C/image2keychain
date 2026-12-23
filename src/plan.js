@@ -42,8 +42,8 @@ export function createPlan(root, { onHole, onStroke }) {
     const W = root.clientWidth, H = root.clientHeight
     if (!result || !W || !H) return
     const { x0, x1, y0, y1 } = result.plan.box
-    const s = Math.min((W - 92) / (x1 - x0), (H - 92) / (y1 - y0), 14)
-    view = { s, W, H, x: W / 2 + 14 - (x0 + x1) / 2 * s, y: H / 2 - 12 + (y0 + y1) / 2 * s }
+    const s = Math.min((W - 92) / (x1 - x0), (H - 100) / (y1 - y0), 14)
+    view = { s, W, H, x: W / 2 + 14 - (x0 + x1) / 2 * s, y: H / 2 + (y0 + y1) / 2 * s }
   }
 
   function draw() {

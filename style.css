@@ -164,15 +164,15 @@ main {
 [data-tool="add"] .frame, [data-tool="wipe"] .frame { display: block; }
 [data-tool="wipe"] .wet { stroke: var(--under); }
 
-.tools { position: absolute; z-index: 1; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; pointer-events: none; }
+.tools { position: absolute; z-index: 1; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
 .tools > * { pointer-events: auto; }
 .tools button { display: grid; place-items: center; width: 36px; height: 34px; border-radius: 9px; color: var(--soft); }
 .tools button:hover { color: var(--ink); }
 .tools svg { width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tools button[aria-pressed="true"] { background: var(--face); color: var(--ink); box-shadow: 0 2px 0 var(--side); }
 .tools button:disabled { opacity: .35; cursor: default; }
-.brush { display: flex; align-items: center; gap: 8px; margin-left: 6px; font-size: 13px; color: var(--soft); }
-.brush input { width: 84px; }
+.brush { display: flex; align-items: center; gap: 8px; margin-left: 6px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+.brush input[type="range"] { width: 84px; }
 .brush output { min-width: 48px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .working { position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; overflow: hidden; }
@@ -282,7 +282,6 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 18px; border: 0; bo
   .views { position: sticky; top: 8px; z-index: 2; display: block; }
   .view { height: min(46vh, 400px); box-shadow: 0 0 0 8px var(--page); }
   .seg.switch { display: flex; position: absolute; z-index: 2; right: 8px; top: 8px; min-width: 124px; }
-  .tools { flex-wrap: wrap; }
   .brush { margin: 0; padding: 2px 12px; border-radius: 9px; background: var(--card); }
   .views[data-view="solid"] .plan, .views[data-view="plan"] .solid { display: none; }
   .out { grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
