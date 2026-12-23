@@ -42,8 +42,9 @@ export function createPlan(root, { onHole, onStroke }) {
     const W = root.clientWidth, H = root.clientHeight
     if (!result || !W || !H) return
     const { x0, x1, y0, y1 } = result.plan.box
-    const s = Math.min((W - 92) / (x1 - x0), (H - 100) / (y1 - y0), 14)
-    view = { s, W, H, x: W / 2 + 14 - (x0 + x1) / 2 * s, y: H / 2 + (y0 + y1) / 2 * s }
+    const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
+    const s = Math.min((W - 92 * u) / (x1 - x0), (H - 100 * u) / (y1 - y0))
+    view = { s, u, W, H, x: W / 2 + 14 * u - (x0 + x1) / 2 * s, y: H / 2 + (y0 + y1) / 2 * s }
   }
 
   function draw() {
@@ -77,10 +78,10 @@ export function createPlan(root, { onHole, onStroke }) {
 
   function ruler({ x0, x1, y0, y1 }) {
     dims.replaceChildren()
-    const [l, b] = screen(x0, y0), [r, u] = screen(x1, y1), y = b + 20, x = l - 20
-    make('path', { d: `M${l} ${y}H${r}M${l} ${b + 6}V${y + 5}M${r} ${b + 6}V${y + 5}M${x} ${u}V${b}M${x - 5} ${u}H${l - 6}M${x - 5} ${b}H${l - 6}` }, dims)
-    make('text', { x: (l + r) / 2, y: y + 17, 'text-anchor': 'middle' }, dims).textContent = `${(x1 - x0).toFixed(1)} mm`
-    make('text', { transform: `translate(${x - 8} ${(u + b) / 2}) rotate(-90)`, 'text-anchor': 'middle' }, dims).textContent = `${(y1 - y0).toFixed(1)} mm`
+    const { u } = view, [l, b] = screen(x0, y0), [r, t] = screen(x1, y1), y = b + 20 * u, x = l - 20 * u
+    make('path', { d: `M${l} ${y}H${r}M${l} ${b + 6}V${y + 5}M${r} ${b + 6}V${y + 5}M${x} ${t}V${b}M${x - 5} ${t}H${l - 6}M${x - 5} ${b}H${l - 6}` }, dims)
+    make('text', { x: (l + r) / 2, y: y + 17 * u, 'text-anchor': 'middle' }, dims).textContent = `${(x1 - x0).toFixed(1)} mm`
+    make('text', { transform: `translate(${x - 8 * u} ${(t + b) / 2}) rotate(-90)`, 'text-anchor': 'middle' }, dims).textContent = `${(y1 - y0).toFixed(1)} mm`
   }
 
   svg.addEventListener('pointerdown', e => {
