@@ -1,5 +1,3 @@
-import { t } from './text.js'
-
 const NS = 'http://www.w3.org/2000/svg'
 
 function make(tag, attrs = {}, parent) {
@@ -27,15 +25,12 @@ export function createPlan(root, { onHole, onStroke }) {
   const frame = make('rect', { class: 'frame' }, world)
   const wet = make('path', { class: 'wet' }, world)
   const dims = make('g', { class: 'dims' }, svg)
-  const grip = make('g', { class: 'grip', tabindex: '0', role: 'button' }, svg)
+  const grip = make('g', { class: 'grip', tabindex: '0', role: 'button', 'data-label': 'hole' }, svg)
   make('circle', { class: 'reach', r: 24 }, grip)
   const eye = make('circle', { class: 'eye' }, grip)
-  const hint = make('g', { class: 'hint' }, svg)
-  const plate = make('rect', { rx: 6, height: 24 }, hint)
-  const words = make('text', { y: 16 }, hint)
   const cursor = make('circle', { class: 'cursor' }, svg)
 
-  let result = null, view = null, held = null, tool = 'move', brush = 2.5, stroke = null, used = false, pixels = 1
+  let result = null, view = null, held = null, tool = 'move', brush = 2.5, stroke = null, pixels = 1
 
   const screen = (x, y) => [view.x + x * view.s, view.y - y * view.s]
   const mm = e => {
@@ -75,14 +70,9 @@ export function createPlan(root, { onHole, onStroke }) {
   }
 
   function ring({ x, y }) {
-    const [px, py] = screen(x, y), r = result.plan.hole.r * view.s
+    const [px, py] = screen(x, y)
     grip.setAttribute('transform', `translate(${px} ${py})`)
-    eye.setAttribute('r', r)
-    const wide = words.getComputedTextLength() + 20
-    plate.setAttribute('width', wide)
-    words.setAttribute('x', 10)
-    const right = px + r + 14 + wide < view.W
-    hint.setAttribute('transform', `translate(${right ? px + r + 14 : px - r - 14 - wide} ${py - 12})`)
+    eye.setAttribute('r', result.plan.hole.r * view.s)
   }
 
   function ruler({ x0, x1, y0, y1 }) {
@@ -93,11 +83,6 @@ export function createPlan(root, { onHole, onStroke }) {
     make('text', { transform: `translate(${x - 8} ${(u + b) / 2}) rotate(-90)`, 'text-anchor': 'middle' }, dims).textContent = `${(y1 - y0).toFixed(1)} mm`
   }
 
-  const dismiss = () => {
-    used = true
-    hint.classList.add('gone')
-  }
-
   svg.addEventListener('pointerdown', e => {
     if (!result || e.button) return
     const [x, y] = mm(e)
@@ -105,7 +90,6 @@ export function createPlan(root, { onHole, onStroke }) {
       const { hole } = result.plan
       if (Math.hypot(x - hole.x, y - hole.y) * view.s > Math.max(26, hole.r * view.s + 8)) return
       held = { x: hole.x, y: hole.y, dx: hole.x - x, dy: hole.y - y }
-      dismiss()
     } else {
       stroke = [x, y]
       trail()
@@ -148,7 +132,6 @@ export function createPlan(root, { onHole, onStroke }) {
     const step = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowUp: [0, 0.5], ArrowDown: [0, -0.5] }[e.key]
     if (!step || !result) return
     e.preventDefault()
-    dismiss()
     onHole([result.plan.hole.x + step[0], result.plan.hole.y + step[1]])
   })
 
@@ -173,14 +156,8 @@ export function createPlan(root, { onHole, onStroke }) {
     tool(name) {
       tool = name
       svg.dataset.tool = name
-      hint.classList.toggle('gone', used || name !== 'move')
     },
     brush(size) { brush = size },
     peek(on) { svg.classList.toggle('peek', on) },
-    label() {
-      words.textContent = t('dragHole')
-      grip.setAttribute('aria-label', t('hole'))
-      draw()
-    },
   }
 }

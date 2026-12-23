@@ -2,7 +2,7 @@ import { DEFAULTS } from './core/keychain.js'
 import { stl, threeMf } from './core/files.js'
 import { createPlan } from './plan.js'
 import { createPreview } from './preview.js'
-import { t, language, setLanguage, firstLanguage } from './text.js'
+import { t, setLanguage, firstLanguage } from './text.js'
 
 const $ = s => document.querySelector(s)
 const $$ = s => [...document.querySelectorAll(s)]
@@ -121,9 +121,7 @@ function sync() {
   fix.hidden = !!problem || !!result?.empty || options.thicken
   if (!result) return
   $('#dims').textContent = result.size.map(v => v.toFixed(1)).join(' × ') + ' mm'
-  $('#grams').textContent = t('grams', { n: result.grams < 10 ? result.grams.toFixed(1) : Math.round(result.grams) })
-  $('#stlNote').textContent = t(options.style === 'flat' ? 'getStlFlat' : 'getStlNote')
-  $('#tip').textContent = options.style === 'flat' ? t('flush', { z: used.relief.toFixed(1) }) : t('swap', { z: options.base.toFixed(1) })
+  $('#grams').textContent = `≤ ${result.grams < 10 ? result.grams.toFixed(1) : Math.round(result.grams)} g PLA`
 }
 
 function reading(input, value) {
@@ -293,7 +291,6 @@ $('#get3mf').onclick = async () => {
 function speak(lang) {
   setLanguage(lang)
   for (const b of $$('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === lang)
-  plan.label()
   sync()
 }
 for (const b of $$('[data-lang]')) {
@@ -308,5 +305,4 @@ night.addEventListener('change', () => preview?.theme(night.matches))
 preview?.theme(night.matches)
 track($('#brush'))
 speak(firstLanguage())
-document.fonts?.ready.then(() => plan.label())
 sample('cat')
