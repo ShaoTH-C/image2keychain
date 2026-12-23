@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { read } from '../src/core/picture.js'
-import { maker } from '../src/core/keychain.js'
+import { maker, FLOOR } from '../src/core/keychain.js'
 import { check } from '../src/core/solid.js'
 import { area, clashes } from '../src/core/outline.js'
 import { canvas, dot, ring, box, line, text, noisy, WHITE, BLACK, CLEAR } from './pictures.js'
@@ -111,6 +111,12 @@ test('the raised part stays off the edge of the base', () => {
     const { plan } = start(PICTURES['touches the edge'])({ shape, margin: 1 })
     for (const r of plan.top) for (let i = 0; i < r.length; i += 20) assert.ok(reach(plan.base, r[i] / 1000, r[i + 1] / 1000) > 0.5)
   }
+})
+
+test('a flush picture leaves a floor under it', () => {
+  const { parts } = start(PICTURES.islands)({ style: 'flat', base: 1.2, relief: 3 })
+  const z = parts.top.verts.filter((_, i) => i % 3 === 2)
+  assert.deepEqual([Math.min(...z), Math.max(...z)], [FLOOR * 1000, 1200])
 })
 
 test('lines thinner than the nozzle are reported and can be thickened', () => {

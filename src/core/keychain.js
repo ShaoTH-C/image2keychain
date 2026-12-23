@@ -5,6 +5,7 @@ import { subject, autoLevel, byLight, byColour, colours, meanColour, hex } from 
 import { extrude, check } from './solid.js'
 
 export const NOZZLE = 0.4
+export const FLOOR = 0.6
 const RING_WALL = 2.2
 const HANG = 0.3
 const RIM = 0.6
@@ -123,7 +124,7 @@ function build(pic, once, o) {
   ])
   const um = v => Math.round(v * 1000)
   const flat = o.style === 'flat'
-  const H = um(o.base), step = flat ? Math.min(um(o.relief), H - 600) : um(o.relief)
+  const H = um(o.base), step = um(flat ? Math.min(o.relief, o.base - FLOOR) : o.relief)
   const span = extent(under)
   const shift = [Math.round((span.x0 + span.x1) / 2), Math.round((span.y0 + span.y1) / 2)]
   const [floor, roof] = flat ? [H - step, H] : [H, H + step]
@@ -157,7 +158,7 @@ function build(pic, once, o) {
     grams: (want.base + want.top) / 1000 * PLA,
     thin: slim.count,
     empty: !upper.length,
-    used: { level, dark, smooth, specks, cut: o.cut && !!pic.back, plain: !!pic.back, transparent: pic.transparent, raised, relief: step / 1000 },
+    used: { level, dark, smooth, specks, cut: o.cut && !!pic.back, plain: !!pic.back, transparent: pic.transparent, raised },
     palette: palette && palette.list,
     tint,
   }

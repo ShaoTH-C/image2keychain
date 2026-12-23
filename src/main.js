@@ -1,4 +1,4 @@
-import { DEFAULTS } from './core/keychain.js'
+import { DEFAULTS, FLOOR } from './core/keychain.js'
 import { stl, threeMf } from './core/files.js'
 import { createPlan } from './plan.js'
 import { createPreview } from './preview.js'
@@ -90,6 +90,7 @@ const bright = c => parseInt(c.slice(1, 3), 16) * 0.3 + parseInt(c.slice(3, 5), 
 function sync() {
   const used = result?.used ?? {}
   const now = { ...options, level: options.level ?? used.level, dark: options.dark ?? used.dark, smooth: options.smooth ?? used.smooth, specks: options.specks ?? used.specks }
+  if (options.style === 'flat') now.relief = Math.min(options.relief, options.base - FLOOR)
   for (const seg of $$('.seg[data-key]')) {
     for (const input of seg.querySelectorAll('input')) input.checked = input.value === String(now[seg.dataset.key])
   }
