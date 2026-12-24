@@ -68,7 +68,7 @@ python -m http.server 8000
 ```
 
 Then open http://localhost:8000. There is nothing to install or build, but opening `index.html` from the disk does not
-work. `npm test` runs the tests with Node 21 or newer.
+work. `npm test` runs the tests with Node 22.2 or newer.
 
 ## Licence
 
