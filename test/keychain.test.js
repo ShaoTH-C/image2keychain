@@ -207,6 +207,7 @@ test('painting raises and lowers parts', () => {
 test('nothing raised is reported, an empty picture is refused', () => {
   const k = start(PICTURES.text)({ level: 0 })
   assert.equal(k.empty, true)
+  assert.equal(k.size[2], 2.4)
   assert.throws(() => start(canvas(100, 100, CLEAR))({}), /blank/)
 })
 

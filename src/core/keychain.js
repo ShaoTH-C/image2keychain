@@ -154,7 +154,7 @@ function build(pic, once, o) {
       picture: { x: -(midX + 0.5) * px, y: (midY + 0.5) * px, w: pic.w * px, h: pic.h * px },
     },
     shift: [shift[0] / 1000, shift[1] / 1000],
-    size: [(span.x1 - span.x0) / 1000, (span.y1 - span.y0) / 1000, Math.max(H, roof) / 1000],
+    size: [(span.x1 - span.x0) / 1000, (span.y1 - span.y0) / 1000, (upper.length ? roof : H) / 1000],
     grams: (want.base + want.top) / 1000 * PLA,
     thin: slim.count,
     empty: !upper.length,
