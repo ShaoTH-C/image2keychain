@@ -155,7 +155,7 @@ function chips() {
   }))
   $('#count').textContent = list.length
   $('#fewer').disabled = list.length <= 1
-  $('#more').disabled = list.length >= 6
+  $('#more').disabled = list.length >= 6 || !result.moreColours
 }
 
 $('#panel').addEventListener('input', e => {

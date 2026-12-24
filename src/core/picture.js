@@ -182,7 +182,7 @@ export function colours(pic, mask, want) {
   }
   const count = centres.map(() => 0)
   for (let i = 0; i < n; i++) if (label[i] >= 0) count[label[i]]++
-  return { list: centres.map((c, k) => ({ hex: hex([c.r, c.g, c.b]), share: count[k] / solid })), label, k: centres.length }
+  return { list: centres.map((c, k) => ({ hex: hex([c.r, c.g, c.b]), share: count[k] / solid })), label, k: centres.length, more: pts.length > centres.length }
 }
 
 function cluster(pts, k) {

@@ -196,6 +196,12 @@ test('colours: soft edges do not become a colour of their own', () => {
   assert.equal(other.plan.top.length, 2)
 })
 
+test('more colours are offered while the picture has some left', () => {
+  const pic = canvas(300, 300, WHITE).fill(box(20, 20, 280, 280), [30, 60, 160]).fill(box(60, 60, 120, 240), [240, 200, 40]).fill(box(180, 60, 240, 240), [250, 185, 60])
+  const make = start(pic), seen = [null, 3, 4].map(count => make({ mode: 'colour', count })).map(k => [k.palette.length, k.moreColours])
+  assert.deepEqual(seen, [[2, true], [3, false], [3, false]])
+})
+
 test('painting raises and lowers parts', () => {
   const make = start(PICTURES.islands), count = o => make(o).plan.top.length
   assert.equal(count({}), 3)

@@ -160,6 +160,7 @@ function build(pic, once, o) {
     empty: !upper.length,
     used: { level, dark, smooth, specks, cut: o.cut && !!pic.back, plain: !!pic.back, transparent: pic.transparent, raised },
     palette: palette && palette.list,
+    moreColours: !!palette?.more,
     tint,
   }
 }
