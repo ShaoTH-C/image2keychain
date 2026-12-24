@@ -36,7 +36,7 @@ in another. Turn it, drag the ring hole where you want it, and download a 3MF or
 
 ### Thin lines
 
-The plan marks lines too narrow for a 0.4 mm nozzle and dots under 0.5 mm in red. "Thicken" draws them at least 0.5 mm wide.
+The plan marks lines too narrow for a 0.4 mm nozzle in red. "Thicken" widens them to about 0.5 mm.
 
 | <img src="docs/thin.webp" width="400" alt="A keychain of a bicycle drawn with hairlines"> | <img src="docs/thickened.webp" width="400" alt="The same bicycle with bolder lines"> |
 | :-: | :-: |

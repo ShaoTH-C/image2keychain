@@ -132,6 +132,18 @@ test('lines thinner than the nozzle are reported and can be thickened', () => {
   }
 })
 
+test('thickened lines are about 0.5 mm wide in every direction', () => {
+  for (const size of [20, 45, 100]) {
+    const pic = canvas(640, 640, WHITE).fill(ring(320, 320, 300, 150 / size), BLACK)
+    const k = start(pic)({ size, thicken: true }), [outer, inner] = k.plan.top
+    assert.equal(k.thin, 0)
+    for (let i = 0; i < outer.length; i += 2) {
+      const wide = reach([inner], outer[i] / 1000, outer[i + 1] / 1000)
+      assert.ok(wide > 0.5 && wide < 0.7, `size ${size}: ${wide}`)
+    }
+  }
+})
+
 test('short bars and small dots are reported too, corners are not', () => {
   const pic = canvas(1100, 620, WHITE).fill(box(10, 10, 40, 610), BLACK).fill(box(1060, 10, 1090, 610), BLACK)
   const bar = (x, mm) => pic.fill(box(x, 300, x + 25, 390), BLACK).fill(box(x + 55, 300, x + 80, 390), BLACK).fill(box(x + 10, 345 - mm * 12.5, x + 70, 345 + mm * 12.5), BLACK)

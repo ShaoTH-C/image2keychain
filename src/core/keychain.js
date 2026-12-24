@@ -311,13 +311,11 @@ function patches(cells, near) {
 function widen(f, slim, w, h, cell, extra) {
   const spine = new Float32Array(w * h)
   for (let i = w; i < spine.length - w; i++) {
-    if (slim[i] <= 0) continue
-    const gx = f[i + 1] - f[i - 1], gy = f[i + w] - f[i - w]
-    if (gx * gx + gy * gy < 1.44 * cell * cell) spine[i] = 1
+    if (slim[i] > 0) spine[i] = Math.max(0, 1 - Math.hypot(f[i + 1] - f[i - 1], f[i + w] - f[i - w]) / (2 * cell))
   }
-  // blurred, the 0.08 line runs two cells to either side of the spine
-  const d = distance(blur(spine, w, h, 1.2).map(v => v - 0.08), w, h)
-  return d.map(v => NOZZLE / 2 + extra + (v - 2) * cell)
+  // blurred, the 0.054 line runs 1.8 to 2 cells to either side of the spine
+  const d = distance(blur(spine, w, h, 1).map(v => v - 0.054), w, h)
+  return d.map(v => NOZZLE / 2 + extra + (v - 1.75) * cell)
 }
 
 function plate(x, y, r) {
