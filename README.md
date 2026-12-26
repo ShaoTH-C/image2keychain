@@ -3,23 +3,22 @@
 <p align="center">Picture to two-colour keychain converter for 3D printing</p>
 
 <p align="center">
-  <a href="https://shaoth-c.github.io/image2keychain/"><img src="https://img.shields.io/badge/live_page-shaoth--c.github.io-f3b81a" alt="Live page"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-7b868e" alt="MIT licence"></a>
 </p>
 
-<p align="center"><a href="https://shaoth-c.github.io/image2keychain/"><picture>
+<p align="center"><a href="#run-it-yourself"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.webp">
-  <img src="docs/demo.webp" width="900" alt="A drawing of a mushroom is dropped on the page and becomes a keychain. It is turned, the ring hole is dragged to the side and back, and the 3MF is downloaded.">
+  <img src="docs/demo.webp" width="900" alt="Keychain editor">
 </picture></a></p>
 
 Image2Keychain is a web page. Drop a picture on it to get a keychain with the base in one filament and the picture raised
 in another. Turn it, drag the ring hole where you want it, and download a 3MF or an STL. The picture is not uploaded.
 
 <table><tr>
-<td width="25%" align="center"><img src="docs/base.webp" alt="The word HOME on a base that follows its outline, on a rectangle and on a circle"><br>three base shapes</td>
-<td width="25%" align="center"><img src="docs/hole.webp" alt="The ring hole travels once around the edge of a cat"><br>ring hole anywhere</td>
-<td width="25%" align="center"><img src="docs/colours.webp" alt="A planet with the orange raised, then the cream, then the blue"><br>any colours raised</td>
-<td width="25%" align="center"><img src="docs/relief.webp" alt="The raised part of a cat grows to 3 mm, shrinks again and ends flush with the base"><br>0.4 to 3 mm, or flush</td>
+<td width="25%" align="center"><img src="docs/base.webp" alt="Base shapes"><br>three base shapes</td>
+<td width="25%" align="center"><img src="docs/hole.webp" alt="Ring hole"><br>ring hole anywhere</td>
+<td width="25%" align="center"><img src="docs/colours.webp" alt="Raised colours"><br>any colours raised</td>
+<td width="25%" align="center"><img src="docs/relief.webp" alt="Relief height"><br>0.4 to 3 mm, or flush</td>
 </tr></table>
 
 ## Features
