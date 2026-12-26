@@ -44,8 +44,6 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html { font-size: clamp(100%, 45% + .6875vw, 122%); }
-
 body {
   margin: 0;
   background: var(--page);
@@ -62,9 +60,9 @@ header {
   display: flex;
   align-items: center;
   gap: 1.125rem;
-  max-width: 150rem;
+  width: min(100%, 90rem);
   margin: 0 auto;
-  padding: .875rem 1.5rem .625rem;
+  padding: .625rem 1.25rem .5rem;
 }
 
 h1 {
@@ -80,7 +78,7 @@ h1 svg { width: 1.8125rem; height: 1.8125rem; }
 h1 circle { fill: none; stroke: var(--soft); stroke-width: 2.6; }
 h1 path { fill: var(--brass); fill-rule: evenodd; }
 
-.lang { display: flex; gap: 2px; margin-left: auto; }
+.lang { display: flex; gap: 2px; margin-left: auto; white-space: nowrap; }
 .lang button { min-width: 2.5rem; height: 2rem; padding: 0 .5rem; border-radius: .5rem; color: var(--soft); font-size: .8125rem; }
 .lang button:hover { color: var(--ink); }
 .lang button[aria-pressed="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--brass); border-radius: 0; }
@@ -88,16 +86,15 @@ h1 path { fill: var(--brass); fill-rule: evenodd; }
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 21rem;
-  gap: 1.5rem;
-  align-items: start;
-  max-width: 150rem;
+  gap: 1rem;
+  width: min(100%, 90rem);
   margin: 0 auto;
-  padding: 0 1.5rem 2.5rem;
+  padding: 0 1.25rem 1rem;
 }
 
-.stage { position: sticky; top: .75rem; }
+.stage { display: flex; flex-direction: column; }
 
-.source { display: flex; align-items: center; gap: .875rem; margin-bottom: .875rem; }
+.source { display: flex; align-items: center; gap: .875rem; margin-bottom: .75rem; }
 .pick { position: relative; }
 .pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .pick span {
@@ -125,10 +122,9 @@ main {
 .samples img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .samples button[aria-pressed="true"] { transform: translateY(3px); box-shadow: 0 0 0 2px var(--brass); }
 
-.views { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .875rem; }
+.views { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .view {
   position: relative;
-  height: clamp(21.25rem, calc(100vh - 15.375rem), max(40rem, 50vw));
   border-radius: 1rem;
   background: var(--mat);
   overflow: hidden;
@@ -191,17 +187,17 @@ main {
 }
 .notice button { padding: .3125rem .75rem; border-radius: .5rem; background: var(--face); box-shadow: 0 2px 0 var(--side); color: var(--ink); font-weight: 500; }
 
-.out { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1.25rem; align-items: center; margin-top: 1rem; }
-.facts strong { display: block; font-size: 1.3125rem; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.out { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: center; margin-top: .75rem; }
+.facts strong { display: block; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .facts span { color: var(--soft); }
 .get { display: flex; gap: .75rem; }
 .get button {
-  min-width: 9.75rem;
-  padding: .8125rem 1.25rem;
-  border-radius: .75rem;
+  min-width: 8.5rem;
+  padding: .625rem 1rem;
+  border-radius: .625rem;
   background: var(--face);
   box-shadow: 0 4px 0 var(--side);
-  font-size: .9375rem;
+  font-size: .875rem;
   font-weight: 600;
   transition: transform .08s, box-shadow .08s;
 }
@@ -276,20 +272,46 @@ input[type="range"]::-moz-range-thumb { width: 1.25rem; height: 1.125rem; border
 
 .veil { position: fixed; inset: 0; z-index: 5; border: 5px solid var(--brass); background: color-mix(in srgb, var(--page), transparent 40%); pointer-events: none; }
 
+@media (width > 900px) {
+  body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: clamp(32rem, 100dvh, 57rem); }
+  .samples button { width: 2.625rem; height: 2.375rem; }
+  .panel { overflow-y: auto; scrollbar-width: thin; padding: .125rem 1rem .375rem; }
+  fieldset { padding: .5rem 0; }
+  fieldset, .stack { gap: .4375rem; }
+  .seg span { padding: .25rem; }
+  .chips button { flex-basis: 2.25rem; height: 1.75rem; }
+  .slide { grid-template-columns: 6.25rem minmax(0, 1fr) 4.25rem; align-items: center; gap: .5rem; }
+  .slide input[type="range"] { grid-area: 1 / 2; height: 1.5rem; }
+  .slide output { text-align: right; }
+}
+
 @media (max-width: 900px) {
   header { padding: .75rem 1rem .625rem; }
   main { display: block; padding: 0 1rem 2rem; }
-  .stage { position: static; display: contents; }
+  .stage { display: contents; }
   .source { flex-wrap: wrap; gap: .625rem .75rem; }
   .views { position: sticky; top: .5rem; z-index: 2; display: block; }
   .view { height: min(46vh, 25rem); box-shadow: 0 0 0 8px var(--page); }
   .seg.switch { display: flex; position: absolute; z-index: 2; right: .5rem; top: .5rem; min-width: 7.75rem; }
+  .tools { right: 8.75rem; min-width: 12.25rem; row-gap: .5rem; }
   .brush { margin: 0; padding: 2px .75rem; border-radius: .5625rem; background: var(--card); }
   .views[data-view="solid"] .plan, .views[data-view="plan"] .solid { display: none; }
   .out { grid-template-columns: 1fr; gap: .75rem; margin-top: 1.25rem; }
   .get button { flex: 1; min-width: 0; padding: .8125rem .625rem; }
   .panel { margin-top: 1.25rem; padding: .25rem 1rem .625rem; }
   .notice { margin-top: 1.125rem; }
+}
+
+@media (max-width: 380px) {
+  header { gap: .5rem; }
+  h1 { font-size: 1.0625rem; }
+  .lang button { padding: 0 .25rem; }
+  .samples { gap: .375rem; }
+  .samples button { width: 2.5rem; height: 2.5rem; }
+  .pick span { padding-inline: .625rem; }
+  .tools { column-gap: .125rem; }
+  .tools button { width: 1.875rem; }
+  .seg.switch { min-width: 6.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
